@@ -42,7 +42,9 @@
   },
   "homepage": "https://github.com/om-surushe/efficient-search#readme",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.4"
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "@om-surushe/efficient-search": "^0.1.0",
+    "@om-surushe/efficient-ticktick": "^0.1.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
