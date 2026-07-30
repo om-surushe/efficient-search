@@ -5,7 +5,7 @@
 import { describe, test, expect } from 'bun:test';
 import { ResultEnricher } from '../src/lib/result-enricher.js';
 import { SearchCache } from '../src/lib/search-cache.js';
-import type { GoogleSearchResponse } from '../src/types/index.js';
+import type { GoogleSearchResponse, SearchCacheKey } from '../src/types/index.js';
 
 describe('ResultEnricher', () => {
   const enricher = new ResultEnricher();
@@ -15,13 +15,15 @@ describe('ResultEnricher', () => {
       kind: 'customsearch#search',
       url: { type: 'application/json', template: '' },
       queries: {
-        request: [{
-          title: 'Test',
-          totalResults: '100',
-          searchTerms: 'test',
-          count: 1,
-          startIndex: 1,
-        }],
+        request: [
+          {
+            title: 'Test',
+            totalResults: '100',
+            searchTerms: 'test',
+            count: 1,
+            startIndex: 1,
+          },
+        ],
       },
       searchInformation: {
         searchTime: 0.5,
@@ -41,10 +43,12 @@ describe('ResultEnricher', () => {
           formattedUrl: 'https://example.com',
           htmlFormattedUrl: 'https://example.com',
           pagemap: {
-            metatags: [{
-              'og:description': 'Test description',
-              'author': 'John Doe',
-            }],
+            metatags: [
+              {
+                'og:description': 'Test description',
+                author: 'John Doe',
+              },
+            ],
           },
         },
       ],
@@ -67,13 +71,15 @@ describe('ResultEnricher', () => {
       kind: 'customsearch#search',
       url: { type: 'application/json', template: '' },
       queries: {
-        request: [{
-          title: 'Test',
-          totalResults: '1000',
-          searchTerms: 'test query',
-          count: 2,
-          startIndex: 1,
-        }],
+        request: [
+          {
+            title: 'Test',
+            totalResults: '1000',
+            searchTerms: 'test query',
+            count: 2,
+            startIndex: 1,
+          },
+        ],
       },
       searchInformation: {
         searchTime: 0.3,
@@ -105,94 +111,73 @@ describe('ResultEnricher', () => {
 });
 
 describe('SearchCache', () => {
+  const mockResults = {
+    query: 'test',
+    totalResults: 100,
+    searchTime: 0.5,
+    results: [],
+    summary: 'Test summary',
+    cached: false,
+  };
+  const search = (query: string, overrides: Partial<SearchCacheKey> = {}): SearchCacheKey => ({
+    query,
+    num: 10,
+    ...overrides,
+  });
+
   test('should cache and retrieve results', () => {
     const cache = new SearchCache(60);
-    
-    const mockResults = {
-      query: 'test',
-      totalResults: 100,
-      searchTime: 0.5,
-      results: [],
-      summary: 'Test summary',
-      cached: false,
-    };
-
-    cache.set('test', mockResults);
-    const cached = cache.get('test');
+    cache.set(search('test'), mockResults);
+    const cached = cache.get(search('test'));
 
     expect(cached).not.toBeNull();
     expect(cached?.query).toBe('test');
     expect(cached?.cached).toBe(true);
   });
 
-  test('should normalize queries', () => {
+  test('should normalize queries and filter casing', () => {
     const cache = new SearchCache(60);
-    
-    const mockResults = {
-      query: 'test',
-      totalResults: 100,
-      searchTime: 0.5,
-      results: [],
-      summary: 'Test summary',
-      cached: false,
-    };
+    cache.set(search('TEST  QUERY', { gl: 'US', lr: 'LANG_EN' }), mockResults);
 
-    cache.set('TEST  QUERY', mockResults);
-    const cached = cache.get('test query');
+    expect(cache.get(search('test query', { gl: 'us', lr: 'lang_en' }))).not.toBeNull();
+  });
 
-    expect(cached).not.toBeNull();
-    expect(cached?.query).toBe('test');
+  test('should isolate every effective search option', () => {
+    const cache = new SearchCache(60);
+    const original = search('test', { num: 5, safe: 'high' as const, gl: 'us', lr: 'lang_en' });
+    cache.set(original, mockResults);
+
+    expect(cache.get(original)).not.toBeNull();
+    expect(
+      cache.get(search('other', { num: 5, safe: 'high', gl: 'us', lr: 'lang_en' }))
+    ).toBeNull();
+    expect(cache.get(search('test', { num: 6, safe: 'high', gl: 'us', lr: 'lang_en' }))).toBeNull();
+    expect(cache.get(search('test', { num: 5, safe: 'off', gl: 'us', lr: 'lang_en' }))).toBeNull();
+    expect(cache.get(search('test', { num: 5, safe: 'high', gl: 'in', lr: 'lang_en' }))).toBeNull();
+    expect(cache.get(search('test', { num: 5, safe: 'high', gl: 'us', lr: 'lang_hi' }))).toBeNull();
   });
 
   test('should respect TTL', async () => {
-    const cache = new SearchCache(0.001); // 0.001 minutes = 60ms
-    
-    const mockResults = {
-      query: 'test',
-      totalResults: 100,
-      searchTime: 0.5,
-      results: [],
-      summary: 'Test summary',
-      cached: false,
-    };
+    const cache = new SearchCache(0.001);
+    cache.set(search('test'), mockResults);
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
-    cache.set('test', mockResults);
-    
-    // Wait for TTL to expire
-    await new Promise(resolve => setTimeout(resolve, 100));
-    
-    const cached = cache.get('test');
-    expect(cached).toBeNull();
+    expect(cache.get(search('test'))).toBeNull();
   });
 
   test('should evict oldest entry when full', () => {
     const cache = new SearchCache(60, 2);
-    
-    const mockResults = {
-      query: 'test',
-      totalResults: 100,
-      searchTime: 0.5,
-      results: [],
-      summary: 'Test summary',
-      cached: false,
-    };
+    cache.set(search('query1'), mockResults);
+    cache.set(search('query2'), mockResults);
+    cache.set(search('query3'), mockResults);
 
-    cache.set('query1', mockResults);
-    cache.set('query2', mockResults);
-    cache.set('query3', mockResults); // Should evict query1
-
-    expect(cache.get('query1')).toBeNull();
-    expect(cache.get('query2')).not.toBeNull();
-    expect(cache.get('query3')).not.toBeNull();
+    expect(cache.get(search('query1'))).toBeNull();
+    expect(cache.get(search('query2'))).not.toBeNull();
+    expect(cache.get(search('query3'))).not.toBeNull();
   });
 
   test('should provide cache stats', () => {
     const cache = new SearchCache(30, 50);
-    
-    const stats = cache.getStats();
-    
-    expect(stats.ttlMinutes).toBe(30);
-    expect(stats.maxSize).toBe(50);
-    expect(stats.size).toBe(0);
+    expect(cache.getStats()).toEqual({ ttlMinutes: 30, maxSize: 50, size: 0 });
   });
 });

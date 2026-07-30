@@ -2,7 +2,7 @@
  * Simple in-memory cache for search results
  */
 
-import type { CacheEntry, SearchResults } from '../types/index.js';
+import type { CacheEntry, SearchCacheKey, SearchResults } from '../types/index.js';
 
 export class SearchCache {
   private cache: Map<string, CacheEntry>;
@@ -15,60 +15,41 @@ export class SearchCache {
     this.maxSize = maxSize;
   }
 
-  /**
-   * Get cached results for a query
-   */
-  get(query: string): SearchResults | null {
-    const normalized = this.normalizeQuery(query);
-    const entry = this.cache.get(normalized);
+  get(search: SearchCacheKey): SearchResults | null {
+    const key = this.key(search);
+    const entry = this.cache.get(key);
 
-    if (!entry) {
-      return null;
-    }
+    if (!entry) return null;
 
-    // Check if expired
     if (Date.now() > entry.expiresAt) {
-      this.cache.delete(normalized);
+      this.cache.delete(key);
       return null;
     }
 
     return { ...entry.results, cached: true };
   }
 
-  /**
-   * Cache search results
-   */
-  set(query: string, results: SearchResults): void {
-    const normalized = this.normalizeQuery(query);
+  set(search: SearchCacheKey, results: SearchResults): void {
+    const key = this.key(search);
 
-    // Evict oldest entry if cache is full
     if (this.cache.size >= this.maxSize) {
       const firstKey = this.cache.keys().next().value;
-      if (firstKey) {
-        this.cache.delete(firstKey);
-      }
+      if (firstKey) this.cache.delete(firstKey);
     }
 
-    const entry: CacheEntry = {
-      query: normalized,
+    const now = Date.now();
+    this.cache.set(key, {
+      query: this.normalizeQuery(search.query),
       results,
-      timestamp: Date.now(),
-      expiresAt: Date.now() + this.ttlMs,
-    };
-
-    this.cache.set(normalized, entry);
+      timestamp: now,
+      expiresAt: now + this.ttlMs,
+    });
   }
 
-  /**
-   * Clear all cached results
-   */
   clear(): void {
     this.cache.clear();
   }
 
-  /**
-   * Get cache statistics
-   */
   getStats(): { size: number; maxSize: number; ttlMinutes: number } {
     return {
       size: this.cache.size,
@@ -77,9 +58,16 @@ export class SearchCache {
     };
   }
 
-  /**
-   * Normalize query for cache key (lowercase, trim, remove excess spaces)
-   */
+  private key(search: SearchCacheKey): string {
+    return JSON.stringify({
+      query: this.normalizeQuery(search.query),
+      num: search.num,
+      safe: search.safe ?? null,
+      gl: search.gl?.toLowerCase() ?? null,
+      lr: search.lr?.toLowerCase() ?? null,
+    });
+  }
+
   private normalizeQuery(query: string): string {
     return query.toLowerCase().trim().replace(/\s+/g, ' ');
   }

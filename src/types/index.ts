@@ -9,6 +9,17 @@ export interface SearchConfig {
   maxResults?: number;
 }
 
+export interface SearchOptions {
+  num: number;
+  safe?: 'off' | 'medium' | 'high';
+  lr?: string;
+  gl?: string;
+}
+
+export interface SearchCacheKey extends SearchOptions {
+  query: string;
+}
+
 /**
  * Raw Google PSE API response
  */

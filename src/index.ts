@@ -7,14 +7,12 @@
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema,
-} from '@modelcontextprotocol/sdk/types.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 import { GoogleSearchClient } from './lib/google-search-client.js';
 import { ResultEnricher } from './lib/result-enricher.js';
 import { SearchCache } from './lib/search-cache.js';
+import type { SearchCacheKey } from './types/index.js';
 
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
 const SEARCH_ENGINE_ID = process.env.SEARCH_ENGINE_ID;
@@ -60,7 +58,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: 'web_search',
-        description: 'Search the web using Google. Returns LLM-optimized results with titles, URLs, snippets, and metadata. Results are cached for efficiency.',
+        description:
+          'Search the web using Google. Returns LLM-optimized results with titles, URLs, snippets, and metadata. Results are cached for efficiency.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -125,27 +124,29 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
 
         const query = args.query as string;
+        const search: SearchCacheKey = {
+          query,
+          num: (args.num as number) || MAX_RESULTS,
+          safe: args.safe as 'off' | 'medium' | 'high' | undefined,
+          gl: args.gl as string | undefined,
+          lr: args.lr as string | undefined,
+        };
 
         // Check cache first
-        const cached = cache.get(query);
+        const cached = cache.get(search);
         if (cached) {
           result = cached;
           break;
         }
 
         // Execute search
-        const response = await searchClient.search(query, {
-          num: (args.num as number) || MAX_RESULTS,
-          safe: args.safe as 'off' | 'medium' | 'high',
-          gl: args.gl as string,
-          lr: args.lr as string,
-        });
+        const response = await searchClient.search(query, search);
 
         // Enrich results
         const enriched = enricher.enrichResults(query, response);
 
         // Cache for future queries
-        cache.set(query, enriched);
+        cache.set(search, enriched);
 
         result = enriched;
         break;

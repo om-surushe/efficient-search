@@ -2,7 +2,7 @@
  * Google Programmable Search Engine client
  */
 
-import type { SearchConfig, GoogleSearchResponse } from '../types/index.js';
+import type { SearchConfig, GoogleSearchResponse, SearchOptions } from '../types/index.js';
 
 export class GoogleSearchClient {
   private config: SearchConfig;
@@ -16,13 +16,10 @@ export class GoogleSearchClient {
   /**
    * Execute a search query
    */
-  async search(query: string, options?: {
-    start?: number;
-    num?: number;
-    safe?: 'off' | 'medium' | 'high';
-    lr?: string; // Language restriction
-    gl?: string; // Geolocation
-  }): Promise<GoogleSearchResponse> {
+  async search(
+    query: string,
+    options?: Partial<SearchOptions> & { start?: number }
+  ): Promise<GoogleSearchResponse> {
     const params = new URLSearchParams({
       key: this.config.apiKey,
       cx: this.config.searchEngineId,
@@ -41,12 +38,15 @@ export class GoogleSearchClient {
       const response = await fetch(url);
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ error: { message: response.statusText } }));
-        const errorMsg = (errorData as { error?: { message?: string } }).error?.message || response.statusText;
+        const errorData = await response
+          .json()
+          .catch(() => ({ error: { message: response.statusText } }));
+        const errorMsg =
+          (errorData as { error?: { message?: string } }).error?.message || response.statusText;
         throw new Error(`Google Search API error: ${errorMsg}`);
       }
 
-      return await response.json() as GoogleSearchResponse;
+      return (await response.json()) as GoogleSearchResponse;
     } catch (error) {
       if (error instanceof Error) {
         throw new Error(`Failed to execute search: ${error.message}`);
