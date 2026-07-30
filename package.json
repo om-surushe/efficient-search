@@ -1,13 +1,16 @@
 {
   "name": "@om-surushe/efficient-search",
-  "version": "0.1.0",
-  "description": "Efficient Search MCP - LLM-optimized web search using Google Programmable Search Engine with intelligent result formatting",
+  "version": "0.1.1",
+  "description": "MCP server for compact Google Programmable Search results",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
     "efficient-search": "./dist/index.js"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "build:bun": "bun build ./src/index.ts --outdir ./dist --target node --format esm",
