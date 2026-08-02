@@ -69,14 +69,20 @@ Google API quotas and Programmable Search Engine coverage still apply. This pack
 ## Development
 
 ```bash
-bun install
-bun test
-bun run typecheck
-bun run build
-bun run lint
+npm ci
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm run test:server
+npm pack --dry-run
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for repository layout and pull-request guidance.
+
+## Security
+
+Keep `GOOGLE_API_KEY` and `SEARCH_ENGINE_ID` in your MCP client's environment or secret store. See [SECURITY.md](SECURITY.md) for credential guidance and private vulnerability reporting.
 
 ## License
 
