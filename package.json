@@ -9,14 +9,17 @@
     "efficient-search": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "SECURITY.md"
   ],
   "scripts": {
     "build": "tsc",
     "build:bun": "bun build ./src/index.ts --outdir ./dist --target node --format esm",
     "dev": "bun run --watch src/index.ts",
-    "test": "bun test",
-    "test:watch": "bun test --watch",
+    "prepack": "npm run build",
+    "test": "bun test tests/search.test.ts",
+    "test:server": "node --test tests/server.test.mjs",
+    "test:watch": "bun test tests/search.test.ts --watch",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write 'src/**/*.ts'",
     "typecheck": "tsc --noEmit"
@@ -45,10 +48,10 @@
   },
   "homepage": "https://github.com/om-surushe/efficient-search#readme",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.4"
+    "@modelcontextprotocol/sdk": "^1.30.0"
   },
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/bun": "1.3.14",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "eslint": "^8.57.0",

@@ -28,9 +28,9 @@ Paste any error messages here
 
 ## Environment
 - **MCP Client**: (OpenClaw / Claude Desktop / other)
-- **Node/Bun Version**: 
+- **Node/Bun Version**:
 - **OS**: (macOS / Linux / Windows)
-- **ticktick-mcp Version**: 
+- **efficient-search Version**:
 
 ## Additional Context
 Add any other context about the problem here.

@@ -5,6 +5,8 @@
  * LLM-optimized web search using Google Programmable Search Engine
  */
 
+import { createRequire } from 'node:module';
+
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -13,6 +15,10 @@ import { GoogleSearchClient } from './lib/google-search-client.js';
 import { ResultEnricher } from './lib/result-enricher.js';
 import { SearchCache } from './lib/search-cache.js';
 import type { SearchCacheKey } from './types/index.js';
+
+const { version: SERVER_VERSION } = createRequire(import.meta.url)('../package.json') as {
+  version: string;
+};
 
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
 const SEARCH_ENGINE_ID = process.env.SEARCH_ENGINE_ID;
@@ -43,7 +49,7 @@ const cache = new SearchCache(CACHE_TTL_MINUTES);
 const server = new Server(
   {
     name: '@om-surushe/efficient-search',
-    version: '0.1.0',
+    version: SERVER_VERSION,
   },
   {
     capabilities: {

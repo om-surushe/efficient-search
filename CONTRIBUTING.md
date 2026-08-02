@@ -7,7 +7,7 @@ Small, focused fixes are welcome.
 ```bash
 git clone https://github.com/YOUR_USERNAME/efficient-search.git
 cd efficient-search
-bun install
+npm ci
 ```
 
 ## Checks
@@ -15,10 +15,11 @@ bun install
 Run these before opening a pull request:
 
 ```bash
-bun test
-bun run typecheck
-bun run build
-bun run lint
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm run test:server
 ```
 
 Add a regression test when behavior changes. Keep credentials out of commits; tests must not require a live Google API key.
@@ -38,6 +39,6 @@ tests/
 └── search.test.ts
 ```
 
-Pull requests should explain the problem, the change, and the commands used to validate it. Security reports should be sent privately to the maintainer rather than filed as public issues.
+Pull requests should explain the problem, the change, and the commands used to validate it. Report security problems through [GitHub private vulnerability reporting](https://github.com/om-surushe/efficient-search/security/advisories/new), not a public issue.
 
 Contributions are licensed under the repository's MIT License.
