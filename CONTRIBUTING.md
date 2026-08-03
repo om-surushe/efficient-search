@@ -39,6 +39,6 @@ tests/
 └── search.test.ts
 ```
 
-Pull requests should explain the problem, the change, and the commands used to validate it. Report security problems through [GitHub private vulnerability reporting](https://github.com/om-surushe/efficient-search/security/advisories/new), not a public issue.
+Pull requests should explain the problem, the change, and the commands used to validate it. Report security problems through [GitHub private vulnerability reporting](https://github.com/om-surushe/EfficientSearch/security/advisories/new), not a public issue.
 
 Contributions are licensed under the repository's MIT License.

@@ -41,12 +41,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/om-surushe/efficient-search.git"
+    "url": "https://github.com/om-surushe/EfficientSearch.git"
   },
   "bugs": {
-    "url": "https://github.com/om-surushe/efficient-search/issues"
+    "url": "https://github.com/om-surushe/EfficientSearch/issues"
   },
-  "homepage": "https://github.com/om-surushe/efficient-search#readme",
+  "homepage": "https://github.com/om-surushe/EfficientSearch#readme",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0"
   },

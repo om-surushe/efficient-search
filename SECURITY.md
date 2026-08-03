@@ -6,7 +6,7 @@ Only the latest published version receives security fixes.
 
 ## Reporting a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/om-surushe/efficient-search/security/advisories/new). Do not include API keys, search-engine IDs, private queries, or other credentials in a public issue.
+Use [GitHub private vulnerability reporting](https://github.com/om-surushe/EfficientSearch/security/advisories/new). Do not include API keys, search-engine IDs, private queries, or other credentials in a public issue.
 
 ## Credential handling
 

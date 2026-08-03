@@ -1,7 +1,7 @@
 # Efficient Search
 
 [![npm version](https://img.shields.io/npm/v/@om-surushe/efficient-search.svg)](https://www.npmjs.com/package/@om-surushe/efficient-search)
-[![CI](https://github.com/om-surushe/efficient-search/actions/workflows/ci.yml/badge.svg)](https://github.com/om-surushe/efficient-search/actions/workflows/ci.yml)
+[![CI](https://github.com/om-surushe/EfficientSearch/actions/workflows/ci.yml/badge.svg)](https://github.com/om-surushe/EfficientSearch/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An MCP server that calls Google Programmable Search Engine and returns cleaned, structured search results. It decodes HTML entities, extracts available page metadata, adds a short summary, and caches equivalent requests.
